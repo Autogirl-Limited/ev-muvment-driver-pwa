@@ -96,6 +96,35 @@ async function passkeySignIn(raw: unknown) {
   return data;
 }
 
+/** Seconds since epoch when a backend JWT stops being accepted, or 0 if it can't be read. */
+function tokenExpiry(jwt: string | undefined): number {
+  try {
+    const payload = JSON.parse(Buffer.from(jwt!.split(".")[1], "base64url").toString("utf8")) as { exp?: number };
+    return typeof payload.exp === "number" ? payload.exp : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Renew this far ahead of expiry, so a token never runs out mid-shift. */
+const RENEW_BEFORE_SECONDS = 60 * 60 * 24;
+
+/** Swaps the refresh token for a new pair. Refresh tokens are single-use: the old one is revoked. */
+async function renewTokens(refreshToken: string): Promise<LoginData | null> {
+  try {
+    const response = await fetch(`${BACKEND_URL}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      cache: "no-store",
+    });
+    const payload = (await response.json().catch(() => null)) as ApiEnvelope<LoginData> | null;
+    return response.ok && payload?.data?.access_token ? payload.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 30 },
@@ -136,6 +165,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           virtual_accounts: data.virtual_accounts ?? [],
           vehicle: data.vehicle,
         };
+      }
+      // The backend access token expires on its own clock: renew it before it lapses, or end the session if we
+      // can't. Otherwise the session cookie outlives it and every API call and the live socket get rejected.
+      if (!user && token.accessToken) {
+        const now = Math.floor(Date.now() / 1000);
+        const expiresAt = tokenExpiry(token.accessToken);
+        if (expiresAt - now < RENEW_BEFORE_SECONDS) {
+          const renewed = token.refreshToken ? await renewTokens(token.refreshToken) : null;
+          if (renewed) {
+            token.accessToken = renewed.access_token;
+            token.refreshToken = renewed.refresh_token;
+          } else if (expiresAt <= now) {
+            return null; // nothing left the backend will accept: this clears the session
+          }
+          // Renewal failed but the access token still works: keep it and try again next time.
+        }
       }
       // The client may only ever flip this flag to true (after a successful password change).
       if (trigger === "update" && session?.hasChangedTemporaryPassword === true) {

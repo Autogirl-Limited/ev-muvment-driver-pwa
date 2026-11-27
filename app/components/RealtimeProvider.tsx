@@ -2,12 +2,13 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { notificationTarget } from "../lib/notification-link";
 import { putChecklist, type ManualQuoteCache } from "../lib/queries";
+import { recoverSession } from "../lib/session-recovery";
 import { playNotificationSound, unlockSound } from "../lib/sound";
 import type { AppNotification, ChargeSession, DailyChecklist, ManualChargeSession } from "../lib/types";
 
@@ -172,8 +173,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       try {
         const response = await fetch("/api/realtime", { cache: "no-store" });
         if (response.status === 401) {
-          toast.error("Your session has expired. Please sign in again.");
-          void signOut({ redirectTo: "/login" });
+          setStatus("offline");
+          if (await recoverSession()) schedule();
           return;
         }
         if (!response.ok) throw new Error("credentials");
@@ -212,9 +213,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setStatus("offline");
         if (close.code === 4401) {
-          // The token was rejected. It is the only one we have, so the driver has to sign in again.
-          toast.error("Your session has expired. Please sign in again.");
-          void signOut({ redirectTo: "/login" });
+          // The token was rejected: renew it and reconnect, or sign the driver out if it can't be renewed.
+          void recoverSession().then((ok) => {
+            if (ok) schedule();
+          });
           return;
         }
         schedule();

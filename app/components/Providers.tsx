@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
 import type { Session } from "next-auth";
 import { Toaster } from "sonner";
+import { ApiError } from "../lib/api";
+import { recoverSession } from "../lib/session-recovery";
 import { syncThemeColor } from "../lib/theme";
 import { RealtimeProvider } from "./RealtimeProvider";
 
@@ -33,9 +35,21 @@ function AppToaster() {
 }
 
 export function Providers({ session, children }: { session: Session | null; children: ReactNode }) {
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } }),
-  );
+  const [queryClient] = useState(() => {
+    const client: QueryClient = new QueryClient({
+      defaultOptions: { queries: { refetchOnWindowFocus: false } },
+      queryCache: new QueryCache({
+        // A rejected token: renew it and reload, or sign out - never keep polling with it.
+        onError: (error) => {
+          if (!(error instanceof ApiError) || error.statusCode !== 401) return;
+          void recoverSession().then((ok) => {
+            if (ok) void client.invalidateQueries();
+          });
+        },
+      }),
+    });
+    return client;
+  });
 
   useEffect(syncThemeColor, []);
 

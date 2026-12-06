@@ -6,6 +6,7 @@ import { CalendarClock, CarFront, Check, CircleAlert, Flag, Hourglass, Lock, Pla
 import { useMyPickupRequests, useTodayChecklists } from "../lib/queries";
 import { clock, journeyOf, requestForToday, splitDuration, spoken, windowLabel, type PhaseView, type Stage } from "../lib/journey";
 import type { PickupRequest } from "../lib/types";
+import { PaymentHoldCard } from "./PaymentHold";
 import { PickupRequestDialog } from "./PickupRequestDialog";
 
 const PICKUP_HREF = "/checklist/pick-up";
@@ -291,6 +292,27 @@ export function DailyJourney() {
 
   const { pick, drop } = journey;
   const request = requestForToday(requests.data, data.checklist_date);
+
+  // On a payment hold the pick-up stays locked until an admin authorises the driver.
+  if (data.payment_hold && !pick.done && !pick.inProgress) {
+    return (
+      <>
+        <PaymentHoldCard hold={data.payment_hold} />
+        <section className="panel jr-plan">
+          <h3 className="panel-title">
+            <CalendarClock size={16} /> Today&apos;s schedule
+          </h3>
+          <ul>
+            <PhaseRow view={pick} label="Pick-up" icon={<Lock size={16} />} />
+          </ul>
+          <p className="jr-note">
+            <Lock size={14} /> Pick-up opens after an admin confirms your payment.
+          </p>
+        </section>
+      </>
+    );
+  }
+
   const hero = heroFor(journey.stage, pick, drop, now, request);
   const onShift = pick.done && !drop.done;
   const missed = journey.stage === "pickup-missed";

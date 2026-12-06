@@ -184,12 +184,33 @@ export type ChecklistPhase = {
   checklist: DailyChecklist | null;
 };
 
+export type PaymentHoldDay = {
+  hold_id: string;
+  variance_date: string;
+  bolt_cash: number;
+  dva_amount: number;
+  shortfall: number;
+  cash_rides: number;
+};
+
+/** Set while the driver paid in less than the cash they collected on Bolt: the pick-up stays locked until an admin authorises them. */
+export type PaymentHold = {
+  owed: number;
+  paid_since: number;
+  remaining: number;
+  /** Paid in full - now just waiting for an admin. */
+  covered: boolean;
+  held_since: string;
+  days: PaymentHoldDay[];
+};
+
 export type TodayChecklists = {
   checklist_date: string;
   server_time: string;
   vehicle: { id: string; name: string; plate_number: string } | null;
   required_images: string[];
   phases: ChecklistPhase[];
+  payment_hold?: PaymentHold | null;
 };
 
 export type PickupRequest = {

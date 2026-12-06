@@ -6,6 +6,7 @@ import { CalendarClock, CircleAlert, Clock, Eye, Flag, Hourglass, Lock, Play, Si
 import { clock, journeyOf, requestForToday, spoken, windowLabel, type PhaseView } from "../../lib/journey";
 import { useMyPickupRequests, useTodayChecklists } from "../../lib/queries";
 import { useServerNow } from "../../lib/use-server-now";
+import { PaymentHoldCard } from "../PaymentHold";
 import { PickupRequestDialog } from "../PickupRequestDialog";
 
 const DUE_SOON_MS = 60 * 60_000;
@@ -98,8 +99,16 @@ export function TodayBoard() {
   const request = requestForToday(requests.data, data.checklist_date);
 
   /* ---- Pick-up ---- */
+  const hold = !pick.done && !pick.inProgress ? data.payment_hold ?? null : null;
   let pickCard: Card;
-  if (pick.done) {
+  if (hold) {
+    pickCard = {
+      tone: "bad",
+      chip: "Locked",
+      line: hold.covered ? <>Payment received. Waiting for admin to unlock you.</> : <>Pay <b>₦{hold.remaining.toLocaleString()}</b> to unlock. See the steps above.</>,
+      action: <Action disabled icon={<Lock size={17} />} label={hold.covered ? "Waiting for admin" : "Locked until you pay"} />,
+    };
+  } else if (pick.done) {
     pickCard = {
       tone: "ok",
       chip: "Done",
@@ -205,6 +214,7 @@ export function TodayBoard() {
         </h2>
         <small>{dayText}</small>
       </header>
+      {hold ? <PaymentHoldCard hold={hold} /> : null}
       <Board icon={<Play size={17} />} title="Pick-up" window={windowLabel(pick.phase.window)} card={pickCard} />
       <Board icon={<Flag size={17} />} title="Drop-off" window={windowLabel(drop.phase.window)} card={dropCard} />
       <p className="tb-foot">

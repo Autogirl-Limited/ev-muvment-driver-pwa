@@ -6177,3 +6177,120 @@ button.list-row {
   border: 1.5px solid color-mix(in srgb, #d97706 35%, var(--line));
   background: color-mix(in srgb, #d97706 7%, var(--surface));
 }
+
+/* ------------------------------------------------------------------ */
+/* Payment hold — pick-up locked until an admin authorises the driver  */
+/* ------------------------------------------------------------------ */
+.jr-hero.ph-hero {
+  animation: none; /* serious, not alarming: no pulsing */
+}
+
+.ph-amount {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.95rem 0.9rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.ph-amount-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.ph-amount strong {
+  font-size: clamp(2.1rem, 11vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-amount small {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.ph-days {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.85rem;
+}
+
+.ph-days li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ph-steps {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ph-step {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  opacity: 0.7;
+}
+
+.ph-step.current {
+  background: rgba(255, 255, 255, 0.18);
+  opacity: 1;
+}
+
+.ph-step.done {
+  opacity: 0.9;
+}
+
+.ph-step-dot {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.ph-step.current .ph-step-dot,
+.ph-step.done .ph-step-dot {
+  background: #fff;
+  color: #0a1a4d;
+}
+
+.ph-step-icon {
+  display: inline-flex;
+  opacity: 0.85;
+}
+
+.ph-accounts {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+}
+
+.ph-hint {
+  color: var(--foreground);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.ph-hint.small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}

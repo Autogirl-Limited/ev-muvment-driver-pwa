@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Camera, Check, CircleAlert, Clock, Image as Imag
 import { toast } from "sonner";
 import { clock, windowLabel } from "../../lib/journey";
 import { usePhotoUploads, type PhotoState } from "../../lib/photos";
+import { PaymentHoldCard } from "../PaymentHold";
 import { useStartChecklist, useSubmitChecklist, useTodayChecklists } from "../../lib/queries";
 import type { ChecklistPhase, ChecklistPhaseName, DailyChecklist, ImageType } from "../../lib/types";
 import { Spinner } from "../Ui";
@@ -400,6 +401,16 @@ export function ChecklistFlow({ phase }: { phase: ChecklistPhaseName }) {
         : { k: "step", i: Math.max(0, required.findIndex((type) => checklist.missing_images.includes(type))) };
   const view: View = checklist?.status === "SUBMITTED" ? { k: "result" } : !checklist ? { k: "intro" } : (nav ?? derived);
 
+  if (phase === "PICK_UP" && !checklist && data.payment_hold) {
+    return (
+      <div className="home">
+        <PaymentHoldCard hold={data.payment_hold} />
+        <Link className="ghost-button" href="/">
+          Back to home
+        </Link>
+      </div>
+    );
+  }
   if (view.k === "intro" || !checklist) return <Intro info={info} phase={phase} required={required} />;
   if (view.k === "result") return <ChecklistResult checklist={checklist} phase={phase} />;
 

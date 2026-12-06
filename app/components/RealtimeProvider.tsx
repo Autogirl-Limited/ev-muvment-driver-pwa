@@ -147,7 +147,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         }
 
         case "dva_transaction.created":
-          return invalidate(queryClient, "dva-stats", "dva-transactions", "leaderboard");
+          // A payment also moves a payment hold towards "paid".
+          return invalidate(queryClient, "dva-stats", "dva-transactions", "leaderboard", "daily-checklists-today");
+
+        case "payment_hold.updated":
+          // Put on hold after the morning report, or unlocked by an admin.
+          return invalidate(queryClient, "daily-checklists-today");
 
         case "leaderboard.updated":
           // Any driver on the fleet was just paid, so the day's ranking moved. Sent to everyone; carries only the date.

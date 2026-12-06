@@ -105,8 +105,8 @@ export function TodayBoard() {
     pickCard = {
       tone: "bad",
       chip: "Locked",
-      line: hold.covered ? <>Payment received. Waiting for admin to unlock you.</> : <>Pay <b>₦{hold.remaining.toLocaleString()}</b> to unlock. See the steps above.</>,
-      action: <Action disabled icon={<Lock size={17} />} label={hold.covered ? "Waiting for admin" : "Locked until you pay"} />,
+      line: hold.covered ? <>Payment received. Unlocking…</> : <>Pay <b>₦{hold.remaining.toLocaleString()}</b> and it opens by itself.</>,
+      action: <Action disabled icon={<Lock size={17} />} label={hold.covered ? "Unlocking…" : "Locked until you pay"} />,
     };
   } else if (pick.done) {
     pickCard = {

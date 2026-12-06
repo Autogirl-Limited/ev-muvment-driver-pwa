@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { BadgeCheck, Check, Lock, Play, ShieldCheck, Wallet } from "lucide-react";
+import { BadgeCheck, Check, Lock, Play, Wallet } from "lucide-react";
 import { paymentAccounts } from "../lib/banks";
 import { naira } from "../lib/format";
 import type { PaymentHold } from "../lib/types";
@@ -55,11 +55,11 @@ export function PaymentHoldCard({ hold }: { hold: PaymentHold }) {
           </span>
         </div>
 
-        <h2>{paid ? "Waiting for admin to unlock you" : `Pay ${naira(hold.remaining)} to start work`}</h2>
+        <h2>{paid ? "Unlocking your pick-up…" : `Pay ${naira(hold.remaining)} to start work`}</h2>
 
         <p className="jr-sub">
           {paid ? (
-            <>We got your {naira(hold.paid_since)}. An admin will unlock your pick-up soon. You don&apos;t need to do anything else.</>
+            <>We got your {naira(hold.paid_since)}. Thank you! Your pick-up opens in a moment.</>
           ) : single ? (
             <>
               On {dayText(single.variance_date)} you collected <b>{naira(single.bolt_cash)}</b> cash on Bolt, but you paid in{" "}
@@ -95,11 +95,8 @@ export function PaymentHoldCard({ hold }: { hold: PaymentHold }) {
           <Step n={1} state={paid ? "done" : "current"} icon={<Wallet size={17} />}>
             {paid ? "You paid" : <>Pay <b>{naira(hold.remaining)}</b> into your account below</>}
           </Step>
-          <Step n={2} state={paid ? "current" : "todo"} icon={<ShieldCheck size={17} />}>
-            Admin checks your payment
-          </Step>
-          <Step n={3} state="todo" icon={<Play size={17} />}>
-            Your pick-up opens. We will tell you.
+          <Step n={2} state={paid ? "current" : "todo"} icon={<Play size={17} />}>
+            Your pick-up opens by itself when the money arrives
           </Step>
         </ol>
 
@@ -125,7 +122,7 @@ export function PaymentHoldCard({ hold }: { hold: PaymentHold }) {
           ) : (
             <p className="ph-hint">Your bank account is still being set up. Please call the office.</p>
           )}
-          <p className="ph-hint small">Paid already? This page updates by itself.</p>
+          <p className="ph-hint small">No need to call anyone. As soon as your money arrives, this page unlocks by itself.</p>
         </section>
       ) : null}
     </>

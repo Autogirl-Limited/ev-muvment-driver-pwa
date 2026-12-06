@@ -306,7 +306,7 @@ export function DailyJourney() {
             <PhaseRow view={pick} label="Pick-up" icon={<Lock size={16} />} />
           </ul>
           <p className="jr-note">
-            <Lock size={14} /> Pick-up opens after an admin confirms your payment.
+            <Lock size={14} /> Pick-up opens by itself as soon as your payment arrives.
           </p>
         </section>
       </>

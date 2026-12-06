@@ -193,12 +193,12 @@ export type PaymentHoldDay = {
   cash_rides: number;
 };
 
-/** Set while the driver paid in less than the cash they collected on Bolt: the pick-up stays locked until an admin authorises them. */
+/** Set while the driver paid in less than the cash they collected on Bolt: the pick-up stays locked until they pay the balance in (unlocks automatically) or an admin authorises them. */
 export type PaymentHold = {
   owed: number;
   paid_since: number;
   remaining: number;
-  /** Paid in full - now just waiting for an admin. */
+  /** Paid in full - the unlock is a moment away. */
   covered: boolean;
   held_since: string;
   days: PaymentHoldDay[];
